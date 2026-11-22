@@ -299,3 +299,725 @@ body.tm-page .fixed-cta__btn--tel {
   background: linear-gradient(135deg, var(--tm-navy-2), var(--tm-navy-deep));
   border-left: 0;
 }
+
+/* ==========================================================================
+   2026-11-22 集客改善（H1・スマホのファーストビュー・目的別の入口・見分け方・
+   料金の計算例・安心材料・固定ボタン3つ）
+   ========================================================================== */
+
+/* --- H1「シロアリ予防・駆除 880円/㎡〜（税込）」 --- */
+.tm-hero__title .tm-hero__t1 {
+  font-size: clamp(1.625rem, 1.05rem + 2.9vw, 2.6rem);
+  line-height: 1.35;
+}
+
+.tm-hero__title .tm-hero__t2 {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-top: 0.15rem;
+  line-height: 1.1;
+}
+
+.tm-hero__num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.25rem, 2.2rem + 5.2vw, 5rem);
+  letter-spacing: 0.01em;
+  color: #fff;
+}
+
+.tm-hero__unit {
+  margin-left: 0.2rem;
+  font-family: var(--font-base);
+  font-weight: 700;
+  font-size: clamp(1.375rem, 1.05rem + 1.6vw, 2rem);
+}
+
+.tm-hero__tax {
+  margin-left: 0.15rem;
+  font-family: var(--font-base);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* --- 料金カード：基本施工料金を1行で（大きな数字はH1で表示） --- */
+.tm-rate {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  font-weight: 700;
+  color: var(--tm-navy);
+}
+
+.tm-rate__key {
+  font-size: 1rem;
+}
+
+.tm-rate__val {
+  font-size: 1rem;
+}
+
+.tm-rate__val b {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  letter-spacing: 0.01em;
+}
+
+.tm-rate__val span {
+  font-size: 0.875rem;
+}
+
+/* --- 無料調査フォームへのボタン（濃いティール。白文字とのコントラスト比5:1以上） --- */
+.tm-form-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 64px;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, #0b7a7b, #085a5b);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(8, 90, 91, 0.28);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.tm-form-btn:hover {
+  transform: translateY(-2px);
+}
+
+.tm-form-btn:focus-visible {
+  outline: 3px solid var(--tm-teal-light);
+  outline-offset: 3px;
+}
+
+.tm-form-btn svg {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.tm-form-btn__text {
+  display: grid;
+  gap: 0.1rem;
+  text-align: left;
+}
+
+.tm-form-btn__main {
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+.tm-form-btn__sub {
+  font-weight: 500;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  opacity: 0.95;
+}
+
+.tm-form-btn--inline {
+  display: inline-flex;
+  min-width: min(100%, 360px);
+}
+
+/* --- スマホ・タブレット：見出し → 料金・保証・無料調査 → 問い合わせ → 施工写真 の順に並べる --- */
+@media (max-width: 1023px) {
+  .tm-hero .tm-hero__col {
+    display: contents;
+  }
+
+  .tm-hero .fc-hero__main { order: 1; }
+  .tm-hero .fc-hero__side { order: 2; }
+  .tm-hero .fc-hero__cta { order: 3; }
+  .tm-hero .fc-hero__photo { order: 4; }
+
+  .tm-hero .fc-hero__eyebrow {
+    margin-bottom: var(--space-2);
+  }
+
+  /* 見出し（H1）で「シロアリ予防・駆除 880円/㎡〜」を示しているため、料金カードの見出しと基本料金の行は
+     PC横並びのときだけ表示し、スマホでは最低施工料金から始めて1画面目に問い合わせボタンまで収める */
+  .tm-hero .fc-price__label,
+  .tm-hero .tm-rate {
+    display: none;
+  }
+
+  .tm-hero .tm-min {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  /* 写真は問い合わせボタンの下になったため、見やすい比率に戻す */
+  .tm-hero .fc-hero__photo {
+    aspect-ratio: 16 / 10;
+  }
+}
+
+/* --- 目的別の入口（駆除・予防） --- */
+.section.tm-intent {
+  padding-block: var(--space-6);
+}
+
+.tm-intent__grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.tm-intent__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--tm-teal);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.tm-intent__kicker {
+  font-weight: 700;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  color: var(--tm-teal-dark);
+}
+
+.tm-intent__title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: var(--tm-navy);
+}
+
+.tm-intent__text {
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.tm-intent__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  align-self: flex-start;
+  min-height: 44px;
+  margin-top: auto;
+  font-weight: 700;
+  color: var(--tm-teal-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tm-intent__link svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+@media (min-width: 768px) {
+  .tm-intent__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* --- シロアリと羽アリの見分け方 --- */
+.tm-identify {
+  margin-top: var(--space-6);
+  padding: 1.25rem 1.1rem 1.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.tm-identify__title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.55;
+  color: var(--tm-navy);
+}
+
+.tm-identify__lead {
+  margin-top: 0.6rem;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.tm-identify__grid {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.tm-identify__card {
+  padding: 0.9rem 1rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: #f7f7f5;
+}
+
+.tm-identify__card--termite {
+  border-color: var(--tm-teal);
+  background: var(--tm-teal-pale);
+}
+
+.tm-identify__name {
+  font-weight: 700;
+  font-size: 1.0625rem;
+  color: var(--tm-navy);
+}
+
+.tm-identify__list {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.tm-identify__list div {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr);
+  gap: 0.5rem;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.tm-identify__list dt {
+  font-weight: 700;
+  color: var(--tm-teal-dark);
+}
+
+.tm-identify__list dd {
+  margin: 0;
+}
+
+.tm-identify__note {
+  margin-top: var(--space-4);
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+@media (min-width: 768px) {
+  .tm-identify {
+    padding: 1.6rem 1.75rem 1.75rem;
+  }
+
+  .tm-identify__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* --- 料金の計算例 --- */
+.tm-examples {
+  margin-top: var(--space-6);
+  padding: 1.2rem 1rem 1.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.tm-examples__title {
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--tm-navy);
+}
+
+.tm-examples__table {
+  width: 100%;
+  margin-top: var(--space-3);
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.tm-examples__table th,
+.tm-examples__table td {
+  padding: 0.65rem 0.4rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.tm-examples__table thead th {
+  padding-block: 0.45rem;
+  border-bottom: 2px solid var(--tm-navy);
+  font-size: 0.8125rem;
+  color: var(--text-on-light-muted);
+}
+
+.tm-examples__table tbody th {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tm-examples__table tbody th span {
+  display: block;
+  font-weight: 500;
+  font-size: 0.8125rem;
+  color: var(--text-on-light-muted);
+}
+
+.tm-examples__table td:last-child {
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--tm-navy);
+}
+
+.tm-examples__table td:last-child b {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+}
+
+.tm-examples__min {
+  display: inline-block;
+  margin-top: 0.2rem;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  background: var(--tm-teal-pale);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  color: var(--tm-teal-dark);
+}
+
+.tm-examples__notes {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: var(--space-3);
+  padding-left: 1.1em;
+  list-style: disc;
+  font-size: 0.875rem;
+  line-height: 1.75;
+}
+
+@media (min-width: 768px) {
+  .tm-examples {
+    padding: 1.5rem 1.75rem 1.6rem;
+  }
+
+  .tm-examples__table {
+    font-size: 1rem;
+  }
+}
+
+/* --- 安心してご相談いただくために --- */
+.tm-reassure__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.tm-reassure__item {
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--tm-teal);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.tm-reassure__head {
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--tm-navy);
+}
+
+.tm-reassure__item p {
+  margin-top: 0.4rem;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.tm-reassure__cta {
+  margin-top: var(--space-5);
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .tm-reassure__list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* --- 下部の固定ボタン：電話・LINEで写真相談・無料調査フォームの3つ --- */
+body.tm-page .fixed-cta {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+body.tm-page .fixed-cta__btn {
+  gap: 0.3rem;
+  padding-inline: 0.3rem;
+  white-space: normal;
+}
+
+body.tm-page .fixed-cta__label {
+  font-size: 0.875rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+body.tm-page .fixed-cta__btn--form {
+  background: linear-gradient(135deg, #0b7a7b, #085a5b);
+  color: #fff;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+body.tm-page .fixed-cta__btn--form .fixed-cta__icon {
+  color: #fff;
+}
+
+@media (max-width: 359px) {
+  body.tm-page .fixed-cta__icon {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+/* 見出しタグ共通の keep-all（style.css）で、カード内の和文見出しが320px幅ではみ出さないようにする
+   （語句の区切りは HTML の .sp-phrase で指定。それでも収まらない場合だけ文字間で折り返す） */
+.tm-intent__title,
+.tm-identify__title,
+.tm-identify__name,
+.tm-examples__title,
+.tm-reassure__head {
+  overflow-wrap: anywhere;
+}
+
+/* --- メインビジュアル（作業イメージ）：作業員と散布の様子が切れないよう、やや上寄りで切り抜く --- */
+.tm-hero__visual img {
+  object-position: 55% 38%;
+}
+
+/* ==========================================================================
+   2026-11-22 価格訴求の強化（ファーストビュー）
+   ・価格はすべてHTMLテキスト（画像に文字は入れない）。
+   ・スマホ：H1の「880円/㎡〜」を最大級の文字にし、すぐ下の料金カードで最低施工料金を示す
+     （並び順 料金→保証→問い合わせ→画像 は変えない）。
+   ・PC（1024px以上）：左列を「メインビジュアルの上に価格を重ねた1枚のパネル」にし、
+     最低施工料金もパネル内に表示。右の料金カードは注記・保証・問い合わせに絞る（同じ価格を二重に出さない）。
+   ========================================================================== */
+
+/* 880 の数字をさらに大きく（320pxでも「880円/㎡〜」が1行に収まる大きさ） */
+.tm-hero__num {
+  font-size: clamp(3.75rem, 0.8rem + 14vw, 5.5rem);
+  line-height: 1;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+
+.tm-hero__unit {
+  font-size: clamp(1.375rem, 0.95rem + 2.2vw, 2.125rem);
+}
+
+.tm-hero__tax {
+  align-self: center;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: #fff;
+}
+
+/* 最低施工料金（H1の直下）：スマホでは料金カード側で表示するため非表示 */
+.tm-hero__min {
+  display: none;
+}
+
+/* スマホの料金カード：最低施工料金を少し強く */
+.tm-hero .tm-min b {
+  font-size: 1.75rem;
+}
+
+@media (min-width: 1024px) {
+  /* 左列：画像の上に価格を重ねる */
+  .tm-hero .tm-hero__col--left {
+    display: grid;
+    grid-template-areas: "panel";
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+    gap: 0;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
+  }
+
+  .tm-hero .tm-hero__col--left > .fc-hero__photo,
+  .tm-hero .tm-hero__col--left > .fc-hero__main {
+    grid-area: panel;
+  }
+
+  /* 画像はパネル（左列）の高さいっぱいに広げる（右列の高さに合わせ、下に余白を作らない） */
+  .tm-hero .tm-hero__visual {
+    aspect-ratio: auto;
+    min-height: 32rem;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .tm-hero .tm-hero__visual picture {
+    display: block;
+    position: absolute;
+    inset: 0;
+  }
+
+  .tm-hero .tm-hero__visual img {
+    object-position: 62% 30%;
+  }
+
+  .tm-hero .fc-hero__main {
+    position: relative;
+    z-index: 1;
+    align-self: end;
+    padding: 5rem 1.75rem 1.6rem;
+    background: linear-gradient(to top, rgba(11, 22, 40, 0.97) 0%, rgba(11, 22, 40, 0.92) 66%, rgba(11, 22, 40, 0) 100%);
+  }
+
+  .tm-hero .fc-hero__eyebrow {
+    margin-bottom: var(--space-2);
+  }
+
+  .tm-hero__min {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 0.3rem;
+    margin-top: 0.75rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: #fff;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    line-height: 1.4;
+    color: var(--tm-navy);
+  }
+
+  .tm-hero__min b {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    letter-spacing: 0.01em;
+  }
+
+  .tm-hero__min span {
+    font-size: 0.875rem;
+  }
+
+  /* 右の料金カード：価格はパネルで表示しているため、注記・保証から始める */
+  .tm-hero .fc-price__label,
+  .tm-hero .tm-rate,
+  .tm-hero .tm-min {
+    display: none;
+  }
+
+  .tm-hero .tm-hero__layout {
+    align-items: stretch;
+  }
+
+  .tm-hero .tm-hero__col--right {
+    align-content: center;
+  }
+}
+
+/* 最低施工料金の「55,000円（税込）」は途中で改行しない（狭い画面では「最低施工料金」の後で改行） */
+.tm-min__val {
+  font-size: 1rem;
+  white-space: nowrap;
+}
+
+.tm-min__val span {
+  font-size: 0.875rem;
+}
+
+/* ==========================================================================
+   2026-11-22 320〜374px（小さいスマホ）の最終調整
+   ・最低施工料金カードの余白を詰め、価格→保証→問い合わせが自然に続くようにする。
+   ・文字サイズは本文14px以上を維持（注記・保証の文字は小さくしない）。
+   ========================================================================== */
+@media (max-width: 374px) {
+  .tm-hero .sp-breadcrumb {
+    margin-bottom: var(--space-3);
+  }
+
+  .tm-hero .tm-hero__layout {
+    gap: var(--space-3);
+  }
+
+  .tm-hero .fc-price__body {
+    padding: 0.55rem 0.75rem 0.6rem;
+  }
+
+  /* 最低施工料金：「最低施工料金」と「55,000円（税込）」を1つのまとまりとして詰める */
+  .tm-hero .tm-min {
+    gap: 0 0.4rem;
+    padding: 0.35rem 0.6rem 0.4rem;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  .tm-hero .tm-min b {
+    font-size: 1.625rem;
+  }
+
+  .tm-hero .tm-basis {
+    margin-top: 0.45rem;
+    line-height: 1.65;
+  }
+
+  .tm-hero .tm-assure li {
+    gap: 0.15rem;
+    padding: 0.45rem 0.2rem 0.5rem;
+  }
+
+  .tm-hero .tm-assure svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .tm-hero .fc-price__terms {
+    padding: 0.5rem 0.75rem 0.55rem;
+  }
+
+  .tm-form-btn {
+    gap: 0.6rem;
+    padding: 0.65rem 0.8rem;
+  }
+
+  .tm-form-btn__main {
+    font-size: 1.0625rem;
+  }
+}
+
+/* 320〜374px：料金カードを「最低施工料金 → 保証・無料調査の帯 → 料金の注記 → 対象エリアの注記」の順にし、
+   1画面目で価格と保証が同時に見えるようにする（注記の文言・文字サイズは変えない） */
+@media (max-width: 374px) {
+  .tm-hero .tm-price {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tm-hero .tm-price .fc-price__body {
+    display: contents;
+  }
+
+  .tm-hero .tm-price .tm-min {
+    order: 1;
+    margin: 0.55rem 0.75rem 0.55rem;
+  }
+
+  .tm-hero .tm-price .tm-assure {
+    order: 2;
+  }
+
+  .tm-hero .tm-price .tm-basis {
+    order: 3;
+    margin: 0;
+    padding: 0.5rem 0.75rem 0.55rem;
+  }
+
+  .tm-hero .tm-price .fc-price__terms {
+    order: 4;
+  }
+}
