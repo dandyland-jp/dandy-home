@@ -1,0 +1,787 @@
+/* ==========================================================================
+   /works/ 施工事例ページ専用（2026-11-20 追加）
+   ・施工事例の一覧・個別ページだけで読み込む。css/style.css の既存ルールは変更しない。
+   ・クラス名は wk- で始まるものに限定する。色・余白・文字サイズは style.css の変数を使う。
+   ・スマホ（390px）を基準に組み、768px以上で写真を横並びにする。
+   ========================================================================== */
+
+/* --- ファーストビュー（パンくず・H1・施工地域） --- */
+.wk-hero {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(169, 129, 47, 0.16), transparent 50%),
+    linear-gradient(170deg, var(--color-black) 0%, var(--color-charcoal) 100%);
+  color: var(--text-on-dark);
+  padding-block: var(--space-4) var(--space-7);
+}
+
+.wk-hero .sp-breadcrumb {
+  margin-bottom: var(--space-4);
+}
+
+.wk-hero__layout {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.wk-hero__eyebrow {
+  margin-bottom: var(--space-3);
+}
+
+.wk-hero__title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(1.5rem, 1.05rem + 2.2vw, 2.4rem);
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  color: var(--color-white);
+}
+
+.wk-hero__lead {
+  margin-top: var(--space-4);
+  line-height: 1.9;
+  color: var(--text-on-dark-muted);
+}
+
+.wk-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.wk-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.75rem;
+  border: 1px solid rgba(199, 154, 75, 0.55);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--color-bronze-light);
+}
+
+.wk-tag svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* 地域タグ：H1より目立たせない（細い線・控えめな文字色） */
+.wk-tag--area {
+  border-color: rgba(255, 255, 255, 0.22);
+  font-weight: 500;
+  color: var(--text-on-dark-muted);
+}
+
+.wk-tag__key {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--color-bronze-light);
+}
+
+.wk-hero__photo {
+  margin: 0;
+}
+
+.wk-hero__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--color-charcoal);
+}
+
+.wk-hero__photo figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  color: var(--text-on-dark-muted);
+}
+
+/* --- 本文共通 --- */
+.wk-lead {
+  max-width: 46em;
+  margin-top: var(--space-4);
+  line-height: 1.95;
+}
+
+.wk-note {
+  margin-top: var(--space-4);
+  font-size: var(--fs-xs);
+  line-height: 1.8;
+  color: var(--text-on-light-muted);
+}
+
+/* --- 施工概要 --- */
+.wk-summary {
+  display: grid;
+  margin-top: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  overflow: hidden;
+}
+
+.wk-summary__row {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.85rem 1.1rem;
+}
+
+.wk-summary__row + .wk-summary__row {
+  border-top: 1px solid var(--color-border);
+}
+
+.wk-summary dt {
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  color: var(--color-bronze-dark);
+}
+
+.wk-summary dd {
+  margin: 0;
+  line-height: 1.8;
+}
+
+.wk-summary a {
+  font-weight: 700;
+  color: var(--color-bronze-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* --- 施工写真 --- */
+.wk-photos {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.wk-photo {
+  margin: 0;
+}
+
+.wk-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--color-lightgray);
+}
+
+.wk-photo figcaption {
+  margin-top: var(--space-2);
+  font-size: var(--fs-sm);
+  line-height: 1.75;
+}
+
+.wk-photo__label {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0 0.5rem;
+  border-radius: 3px;
+  background: var(--color-charcoal);
+  color: var(--color-white);
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+  vertical-align: 0.1em;
+}
+
+/* --- 補修と補強の違い（この事例の位置づけ） --- */
+.wk-kind {
+  margin-top: var(--space-5);
+  padding: 1rem 1.15rem;
+  border-left: 4px solid var(--color-bronze);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: var(--color-offwhite);
+  line-height: 1.9;
+}
+
+.wk-kind b {
+  color: var(--color-bronze-dark);
+}
+
+/* --- 関連する専門ページ --- */
+.wk-links {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.wk-link {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.1rem 1.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--text-on-light);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.wk-link:hover {
+  border-color: var(--color-bronze-light);
+  box-shadow: 0 8px 20px rgba(14, 14, 15, 0.08);
+}
+
+.wk-link:focus-visible {
+  outline: 2px solid var(--color-bronze);
+  outline-offset: 3px;
+}
+
+.wk-link__kicker {
+  font-weight: 700;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  color: var(--color-bronze-dark);
+}
+
+.wk-link__title {
+  font-weight: 700;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+.wk-link__desc {
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  color: var(--text-on-light-muted);
+}
+
+.wk-link__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.2rem;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  color: var(--color-bronze-dark);
+}
+
+.wk-link__more svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* --- 無料点検・問い合わせ --- */
+.wk-cta-sec {
+  background:
+    radial-gradient(circle at 85% 10%, rgba(169, 129, 47, 0.18), transparent 55%),
+    linear-gradient(170deg, var(--color-black) 0%, var(--color-charcoal) 100%);
+  color: var(--text-on-dark);
+}
+
+.wk-cta__title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: clamp(1.4rem, 1.05rem + 1.8vw, 2.1rem);
+  line-height: 1.5;
+  color: var(--color-white);
+}
+
+.wk-cta__lead {
+  margin-top: var(--space-3);
+  line-height: 1.9;
+  color: var(--text-on-dark-muted);
+}
+
+.wk-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+.wk-badges li {
+  padding: 0.2rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(199, 154, 75, 0.16);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+  color: var(--color-bronze-light);
+}
+
+.wk-cta__area {
+  margin-top: var(--space-3);
+  font-size: var(--fs-xs);
+  line-height: 1.8;
+  color: var(--text-on-dark-muted);
+}
+
+.wk-cta {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 520px;
+  margin-top: var(--space-5);
+}
+
+.wk-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  min-height: 60px;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+}
+
+.wk-btn:hover {
+  transform: translateY(-2px);
+}
+
+.wk-btn:focus-visible {
+  outline: 2px solid var(--color-bronze-light);
+  outline-offset: 3px;
+}
+
+.wk-btn svg {
+  flex: none;
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.wk-btn__text {
+  display: grid;
+}
+
+.wk-btn__sub {
+  font-size: 0.75rem;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+/* LINEボタンはDANDY HOME独自のCTA（黒背景＋白文字、TOPの固定LINEボタンと統一）。LINE公式の緑・ロゴは使わない。2026-11-21 */
+.wk-btn--line {
+  border: 1px solid rgba(199, 154, 75, 0.55);
+  background: var(--color-charcoal);
+  color: #fff;
+}
+
+.wk-btn--line:hover {
+  border-color: var(--color-bronze-light);
+  background: var(--color-black);
+}
+
+.wk-btn--line svg {
+  color: var(--color-bronze-light);
+}
+
+.wk-btn--tel {
+  background: linear-gradient(135deg, #8f6b25, #6b5019); /* 白文字とのコントラスト比4.5:1以上（最も明るい #8f6b25 で4.89）。2026-11-21 */
+  color: var(--color-white);
+  box-shadow: var(--shadow-gold);
+}
+
+.wk-btn__num {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 1.15rem + 1.5vw, 1.9rem);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.wk-btn--form {
+  min-height: 52px;
+  border: 1px solid rgba(199, 154, 75, 0.6);
+  color: var(--color-bronze-light);
+}
+
+.wk-btn--form:hover {
+  background: rgba(199, 154, 75, 0.12);
+}
+
+/* --- ほかの施工事例 --- */
+.wk-more {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.wk-more a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--text-on-light);
+}
+
+.wk-more a:hover {
+  border-color: var(--color-bronze-light);
+}
+
+.wk-more svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--color-bronze-dark);
+}
+
+/* --- 下部の固定ボタン：施工事例ページは電話・LINEの2つ（フォームは関連サービスのページへ） --- */
+body.wk-page .fixed-cta {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body.wk-page .fixed-cta__btn--tel {
+  background: linear-gradient(135deg, #8f6b25, #6b5019); /* 白文字とのコントラスト比4.5:1以上（最も明るい #8f6b25 で4.89）。2026-11-21 */
+  border-left: 0;
+}
+
+/* LINE：TOPの固定LINEボタンと同じ黒背景＋白文字（アイコンはゴールド） */
+body.wk-page .fixed-cta__btn--line {
+  background: var(--color-charcoal);
+  color: #fff;
+  border-left: 1px solid rgba(169, 129, 47, 0.35);
+  border-right: 0;
+}
+
+/* --- タブレット以上 --- */
+@media (min-width: 768px) {
+  .wk-summary__row {
+    grid-template-columns: 9.5em 1fr;
+    gap: var(--space-4);
+    align-items: baseline;
+  }
+
+  .wk-photos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wk-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wk-cta {
+    grid-template-columns: 1fr 1fr;
+    max-width: 760px;
+  }
+
+  .wk-btn--form {
+    grid-column: 1 / -1;
+  }
+}
+
+/* --- PC：ファーストビューを横並び --- */
+@media (min-width: 1024px) {
+  .wk-hero {
+    padding-block: var(--space-5) var(--space-8);
+  }
+
+  .wk-hero__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: var(--space-7);
+    align-items: center;
+  }
+}
+
+/* 写真1枚のとき：PCでも横幅いっぱいに広げない */
+.wk-photos--single {
+  max-width: 640px;
+}
+
+@media (min-width: 768px) {
+  .wk-photos--single {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- ほかの施工事例：地域名（控えめ） --- */
+.wk-more__area {
+  display: block;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-on-light-muted);
+}
+
+/* ==========================================================================
+   一覧ページ（/works/）
+   ========================================================================== */
+.wk-hero--index {
+  padding-block: var(--space-4) var(--space-6);
+}
+
+.wk-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.wk-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.35rem 1rem;
+  border: 1px solid rgba(199, 154, 75, 0.55);
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  color: var(--color-bronze-light);
+  transition: background-color var(--transition-fast);
+}
+
+.wk-jump a:hover {
+  background: rgba(199, 154, 75, 0.14);
+}
+
+.wk-cards {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.wk-card__link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  color: var(--text-on-light);
+  overflow: hidden;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.wk-card__link:hover {
+  border-color: var(--color-bronze-light);
+  box-shadow: 0 8px 20px rgba(14, 14, 15, 0.08);
+}
+
+.wk-card__link:focus-visible {
+  outline: 2px solid var(--color-bronze);
+  outline-offset: 3px;
+}
+
+.wk-card__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--color-lightgray);
+}
+
+.wk-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1rem 1.1rem 1.15rem;
+}
+
+.wk-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+  font-size: var(--fs-xs);
+  line-height: 1.6;
+}
+
+.wk-card__area {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-on-light-muted);
+}
+
+.wk-card__area svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+
+.wk-card__kind {
+  font-weight: 700;
+  color: var(--color-bronze-dark);
+}
+
+.wk-card__title {
+  font-weight: 700;
+  font-size: var(--fs-md);
+  line-height: 1.5;
+}
+
+.wk-card__desc {
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  color: var(--text-on-light-muted);
+}
+
+.wk-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding-top: 0.25rem;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  color: var(--color-bronze-dark);
+}
+
+.wk-card__more svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.wk-sec-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-top: var(--space-5);
+}
+
+.wk-sec-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--color-bronze-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wk-sec-link svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+@media (min-width: 640px) {
+  .wk-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .wk-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .wk-hero--index {
+    padding-block: var(--space-5) var(--space-7);
+  }
+}
+
+/* ==========================================================================
+   2026-11-21 調整：一覧の1件カテゴリ・工程写真・余白・読みやすさ
+   ========================================================================== */
+
+/* 文章量が少ないセクション：上下余白を25%縮小（6rem → 4.5rem） */
+.section.wk-section--compact {
+  padding-block: calc(var(--space-9) * 0.75);
+}
+
+/* 施工の段階ごとの写真：スマホは縦に並べ、タブレット以上は3枚を横に並べて変化を比較しやすくする */
+@media (min-width: 768px) {
+  .wk-photos--steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+}
+
+/* 一覧：1件だけのカテゴリは、タブレット以上で横長カードにする（右側に大きな空白を作らない） */
+@media (min-width: 768px) {
+  .wk-cards--single {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 880px;
+  }
+
+  .wk-cards--single .wk-card__link {
+    flex-direction: row;
+  }
+
+  .wk-cards--single .wk-card__img {
+    flex: none;
+    width: 46%;
+    height: auto;
+    align-self: stretch;
+    object-fit: cover;
+  }
+
+  .wk-cards--single .wk-card__body {
+    justify-content: center;
+    padding: 1.5rem 1.75rem;
+  }
+}
+
+/* 読みやすさ：12pxだった補足の文字を13〜14pxに（高齢の方にも読みやすく） */
+.wk-hero .sp-breadcrumb li {
+  font-size: 0.8125rem;
+}
+
+.wk-hero__photo figcaption,
+.wk-note,
+.wk-cta__area {
+  font-size: var(--fs-sm);
+}
+
+.wk-tag__key,
+.wk-photo__label,
+.wk-link__kicker,
+.wk-more__area {
+  font-size: 0.8125rem;
+}
+
+.wk-card__tags {
+  font-size: 0.8125rem;
+}
+
+.wk-kind__link {
+  display: inline-block;
+  margin-top: 0.35rem;
+  font-weight: 700;
+  color: var(--color-bronze-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ==========================================================================
+   2026-11-21 公開前の最終調整
+   ========================================================================== */
+
+/* PC・タブレット：写真のない短い文章だけのセクション（施工概要・現場の状態・工事内容・ほかの施工事例）の
+   上下余白をさらに約22%縮小（4.5rem → 3.5rem）。スマホは4.5remのまま */
+@media (min-width: 768px) {
+  .section.wk-section--compact {
+    padding-block: 3.5rem;
+  }
+}
+
+/* 一覧カードの「詳しく見る」：カード全体がリンク。文字を少し大きく・太く見せ、矢印を太く大きくする */
+.wk-card__more {
+  gap: 0.4rem;
+  font-size: 0.9375rem;
+  -webkit-text-stroke: 0.25px currentColor;
+}
+
+.wk-card__more svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  transition: transform var(--transition-fast);
+}
+
+.wk-card__more svg path {
+  stroke-width: 2.4;
+}
+
+.wk-card__link:hover .wk-card__more svg,
+.wk-card__link:focus-visible .wk-card__more svg {
+  transform: translateX(3px);
+}

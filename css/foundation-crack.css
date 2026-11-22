@@ -277,7 +277,7 @@
   min-height: 64px;
   padding: 0.75rem 1rem;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--color-bronze-light), var(--color-bronze-dark));
+  background: linear-gradient(135deg, #8f6b25, #6b5019); /* 白文字とのコントラスト比4.5:1以上（最も明るい #8f6b25 で4.89）。2026-11-21 */
   color: var(--color-white);
   box-shadow: var(--shadow-gold);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
@@ -321,7 +321,7 @@
   opacity: 0.92;
 }
 
-/* LINE：ひび割れの写真を送って相談（基礎のひび割れは写真を撮りやすいため、最も目立つ導線にする。LINEの緑を使用） */
+/* LINEボタンはDANDY HOME独自のCTA（黒背景＋白文字、TOPの固定LINEボタンと統一）。LINE公式の緑・ロゴは使わない。2026-11-21 */
 .fc-line {
   display: flex;
   align-items: center;
@@ -330,16 +330,18 @@
   min-height: 62px;
   padding: 0.7rem 1rem;
   border-radius: var(--radius-md);
-  background: #06c755;
+  border: 1px solid rgba(199, 154, 75, 0.55);
+  background: var(--color-charcoal);
   color: #fff;
   font-weight: 700;
   line-height: 1.35;
-  box-shadow: 0 8px 18px rgba(6, 199, 85, 0.22);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
   transition: transform var(--transition-fast), background var(--transition-fast);
 }
 
 .fc-line:hover {
-  background: #05b54d;
+  border-color: var(--color-bronze-light);
+  background: var(--color-black);
   transform: translateY(-2px);
 }
 
@@ -350,8 +352,8 @@
   width: 2.1rem;
   height: 2.1rem;
   border-radius: 9px;
-  background: #fff;
-  color: #06c755;
+  background: transparent;
+  color: var(--color-bronze-light);
 }
 
 .fc-line__icon svg {
@@ -594,7 +596,7 @@
 /* --- LINEで写真相談 --- */
 .fc-line-band {
   background:
-    radial-gradient(circle at 90% 0%, rgba(6, 199, 85, 0.12), transparent 50%),
+    radial-gradient(circle at 90% 0%, rgba(199, 154, 75, 0.12), transparent 50%),
     linear-gradient(170deg, var(--color-black) 0%, var(--color-charcoal) 100%);
   color: var(--text-on-dark);
 }
@@ -1173,18 +1175,16 @@ body.fc-page .fixed-cta {
 }
 
 body.fc-page .fixed-cta__btn--tel {
-  background: linear-gradient(135deg, var(--color-bronze-light), var(--color-bronze-dark));
+  background: linear-gradient(135deg, #8f6b25, #6b5019); /* 白文字とのコントラスト比4.5:1以上（最も明るい #8f6b25 で4.89）。2026-11-21 */
   border-left: 0;
 }
 
-/* LINE（写真相談）を主な導線にするため、本文のLINEボタンと同じ緑にそろえる */
+/* LINE：TOPの固定LINEボタンと同じ黒背景＋白文字（アイコンはゴールド） */
 body.fc-page .fixed-cta__btn--line {
-  background: #06c755;
+  background: var(--color-charcoal);
   color: #fff;
-}
-
-body.fc-page .fixed-cta__btn--line .fixed-cta__icon {
-  color: #fff;
+  border-left: 1px solid rgba(169, 129, 47, 0.35);
+  border-right: 0;
 }
 
 /* --- タブレット以上 --- */
@@ -1314,4 +1314,27 @@ body.fc-page .fixed-cta__btn--line .fixed-cta__icon {
   .fc-final .fc-cta__note {
     grid-column: 1 / -1;
   }
+}
+
+/* --- 施工事例：詳細ページへのリンク（2026-11-20 追加。/shiroari/ でも使用） --- */
+.fc-case__more {
+  margin-top: 0.5rem;
+}
+
+.fc-case__more a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  color: var(--color-bronze-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fc-case__more svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
 }

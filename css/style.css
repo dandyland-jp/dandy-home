@@ -292,7 +292,7 @@ select {
 }
 
 .btn--primary {
-  background: linear-gradient(135deg, var(--color-bronze-light), var(--color-bronze-dark));
+  background: linear-gradient(135deg, #8f6b25, #6b5019); /* 白文字とのコントラスト比4.5:1以上（最も明るい #8f6b25 で4.89）。2026-11-21 */
   color: var(--color-white);
   box-shadow: var(--shadow-gold);
 }
@@ -701,7 +701,7 @@ select {
 }
 
 .fixed-cta__btn--primary {
-  background: linear-gradient(135deg, var(--color-bronze-light), var(--color-bronze-dark));
+  background: linear-gradient(135deg, #8f6b25, #6b5019); /* 白文字とのコントラスト比4.5:1以上（最も明るい #8f6b25 で4.89）。2026-11-21 */
   color: var(--color-white);
 }
 
@@ -1254,12 +1254,12 @@ select {
 }
 
 .hero__cta .btn--primary {
-  background: var(--color-bronze);
+  background: #8f6b25; /* 白文字4.89:1。2026-11-21 */
   box-shadow: none;
 }
 
 .hero__cta .btn--primary:hover {
-  background: var(--color-bronze-light);
+  background: var(--color-bronze-dark);
   transform: none;
   box-shadow: none;
 }

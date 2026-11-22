@@ -36,6 +36,41 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://dandyland.co.jp/works/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dandyland.co.jp/works/foundation-crack-01/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://dandyland.co.jp/works/foundation-reinforcement-01/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://dandyland.co.jp/works/foundation-reinforcement-02/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://dandyland.co.jp/works/termite-01/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://dandyland.co.jp/works/termite-02/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://dandyland.co.jp/works/termite-03/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://dandyland.co.jp/privacy-policy/</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>

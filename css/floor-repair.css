@@ -48,6 +48,13 @@
   white-space: nowrap;
 }
 
+/* 374px以下：「床がベコベコ、」が右の図にかからないよう、文字サイズだけ画面幅に合わせて少し小さくする。2026-11-21 */
+@media (max-width: 374px) {
+  .fr-hero__title {
+    font-size: 7.6vw;
+  }
+}
+
 .fr-hero__illust {
   margin: 0;
   border-radius: var(--radius-md);
@@ -211,7 +218,7 @@
   gap: 0.75rem;
   padding: 0.85rem 1rem;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, var(--color-bronze-light), var(--color-bronze-dark));
+  background: linear-gradient(135deg, #8f6b25, #6b5019); /* 白文字とのコントラスト比4.5:1以上（最も明るい #8f6b25 で4.89）。2026-11-21 */
   color: var(--color-white);
   box-shadow: var(--shadow-gold);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
@@ -676,7 +683,7 @@
 
 /* --- 下部の固定ボタン：このページは電話を先頭・強調 --- */
 body.fr-page .fixed-cta__btn--tel {
-  background: linear-gradient(135deg, var(--color-bronze-light), var(--color-bronze-dark));
+  background: linear-gradient(135deg, #8f6b25, #6b5019); /* 白文字とのコントラスト比4.5:1以上（最も明るい #8f6b25 で4.89）。2026-11-21 */
   border-left: 0;
 }
 
