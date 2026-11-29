@@ -83,7 +83,7 @@
 
   <link rel="stylesheet" href="/css/style.css?v=20261121-1">
   <!-- このページ専用の追加スタイル（css/style.css の既存ルールは変更しない） -->
-  <link rel="stylesheet" href="/css/foundation-crack.css?v=20261121-1">
+  <link rel="stylesheet" href="/css/foundation-crack.css?v=20261129-1">
 
   <!-- 構造化データ：サービス（Service・料金の下限つき）とパンくずリスト（BreadcrumbList）。
        FAQPage 構造化データは使用しない（サイト共通の方針）。
@@ -457,6 +457,21 @@
             <p class="fc-case__more"><a href="/works/foundation-reinforcement-02/">この事例を詳しく見る<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
           </div>
         </article>
+        <!-- 2026-11-29 追加：綾瀬市の事例（詳細ページと相互リンク）。PC・タブレットでは横長カードにして2列の下に置く -->
+        <article class="fc-case fc-case--wide">
+          <div class="fc-case__photos fc-case__photos--3">
+            <figure><img src="/images/cases/foundation-reinforcement-03/before-wide-640.webp" srcset="/images/cases/foundation-reinforcement-03/before-wide-640.webp 640w, /images/cases/foundation-reinforcement-03/before-wide-1000.webp 1000w" sizes="(min-width: 1120px) 590px, (min-width: 768px) calc(54vw - 30px), calc(100vw - 42px)" alt="施工前の床下の基礎コンクリート。換気口の下側に大きなひび割れが入り、コンクリートの一部が欠けている" width="1000" height="750" loading="lazy" decoding="async"><figcaption>施工前</figcaption></figure>
+            <figure><img src="/images/cases/foundation-reinforcement-03/sheet-wide-640.webp" srcset="/images/cases/foundation-reinforcement-03/sheet-wide-640.webp 640w, /images/cases/foundation-reinforcement-03/sheet-wide-1000.webp 1000w" sizes="(min-width: 1120px) 295px, (min-width: 768px) calc(27vw - 16px), calc(50vw - 22px)" alt="換気口まわりの基礎コンクリートの表面に、アラミド繊維シートを貼り付けた施工中の様子" width="1000" height="750" loading="lazy" decoding="async"><figcaption class="is-after">施工中</figcaption></figure>
+            <figure><img src="/images/cases/foundation-reinforcement-03/finished-wide-640.webp" srcset="/images/cases/foundation-reinforcement-03/finished-wide-640.webp 640w, /images/cases/foundation-reinforcement-03/finished-wide-1000.webp 1000w" sizes="(min-width: 1120px) 295px, (min-width: 768px) calc(27vw - 16px), calc(50vw - 22px)" alt="施工完了後の床下換気口まわりの基礎コンクリート（施工前と同じ箇所）" width="1000" height="750" loading="lazy" decoding="async"><figcaption class="is-after">施工後</figcaption></figure>
+          </div>
+          <div class="fc-case__body">
+            <p class="fc-case__label">CASE 03</p>
+            <h3 class="fc-case__title">床下換気口周辺の基礎コンクリートのひび割れ補修・補強</h3>
+            <p class="fc-case__desc">神奈川県綾瀬市の住宅で、床下換気口周辺に生じた大きなひび割れやコンクリートの欠損を補修し、アラミド繊維シートを使用した基礎補強を行いました。</p>
+            <p class="fc-case__kind">ひび割れ補修＋基礎補強</p>
+            <p class="fc-case__more"><a href="/works/foundation-reinforcement-03/">この事例を詳しく見る<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+          </div>
+        </article>
       </div>
       <p class="fc-note">※施工事例の料金・工期は、現場ごとに異なるため掲載していません。</p>
     </div>
@@ -692,7 +707,7 @@
              ・送信処理（js/main.js）・送信先・件名・GA4 は変更しない（フォームの項目はすべて送信されるため、受信メールに case_page が表示される） -->
         <script>
           (function () {
-            var CASES = ['foundation-crack-01', 'foundation-reinforcement-01', 'foundation-reinforcement-02', 'termite-01', 'termite-02', 'termite-03'];
+            var CASES = ['foundation-crack-01', 'foundation-reinforcement-01', 'foundation-reinforcement-02', 'foundation-reinforcement-03', 'termite-01', 'termite-02', 'termite-03'];
             var form = document.getElementById('contact-form');
             if (!form || !window.URLSearchParams) return;
             var id = new URLSearchParams(location.search).get('case');

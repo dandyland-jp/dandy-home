@@ -297,3 +297,26 @@
   outline: 2px solid var(--color-bronze-light);
   outline-offset: 2px;
 }
+
+/* --- WORKS（#works）：説明文つきの施工事例カード（2026-11-29 追加） ---
+   ・施工地域はカテゴリ名の前に小さく添える。説明文はカードの写真の下に置く。
+   ・ほかのカードの見た目は変えない（このクラスを持つ要素だけに効く）。 */
+.works-card__area {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-bronze-light);
+}
+
+.works-card__desc {
+  margin: var(--space-3) var(--space-1) 0;
+  font-size: var(--fs-sm);
+  line-height: 1.85;
+  color: var(--text-on-dark-muted);
+}
+
+/* 地域名とカテゴリ名の区切り（｜）は、2行に分けて表示するため画面には出さない */
+.works-card__sep {
+  display: none;
+}

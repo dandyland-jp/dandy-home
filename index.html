@@ -394,7 +394,7 @@
 
   <!-- 施工事例の自動ループスライダー（2026-11-18 追加）。自社の施工写真のみ（説明は既存サイトの写真説明に基づく）。
        動きは js/home-works-loop.js、見た目は css/home-works-strip.css。JavaScriptが無効のときは横スクロールで4枚を見られる。 -->
-  <link rel="stylesheet" href="/css/home-works-strip.css?v=20261120-1">
+  <link rel="stylesheet" href="/css/home-works-strip.css?v=20261129-1">
   <section class="hw" id="works-strip" aria-labelledby="hw-title">
     <div class="container">
       <div class="hw__head">
@@ -607,6 +607,28 @@
       </div>
 
       <ul class="works__track" id="works-track" tabindex="0" aria-label="施工事例ギャラリー（横にスクロールできます）">
+        <!-- 2026-11-29 追加：最新の施工事例（神奈川県綾瀬市）。詳細ページ /works/foundation-reinforcement-03/ へ誘導する。地域名・説明文はオーナー提供 -->
+        <li class="works-card works-card--case" data-case="22" data-category="基礎コンクリート補修・補強工事">
+          <div class="works-card__head">
+            <h3 class="works-card__title"><span class="works-card__area">神奈川県綾瀬市<span class="works-card__sep">｜</span></span><span class="sp-phrase">基礎コンクリート</span><span class="sp-phrase">補修・補強工事</span></h3>
+          </div>
+          <div class="works-card__pair">
+            <figure class="works-card__shot">
+              <img src="/images/works/works-22-before.webp" srcset="/images/works/works-22-before-640.webp 640w, /images/works/works-22-before.webp 1000w" sizes="(min-width: 1024px) 320px, (min-width: 768px) 330px, calc(84vw - 58px)" alt="施工前の床下の基礎コンクリート。換気口の下側に大きなひび割れが入り、コンクリートの一部が欠けている" width="1000" height="750" loading="lazy" decoding="async" />
+              <figcaption class="works-card__tag"><span class="works-card__tag-ja">施工前</span></figcaption>
+            </figure>
+            <figure class="works-card__shot works-card__shot--after">
+              <img src="/images/works/works-22-progress.webp" srcset="/images/works/works-22-progress-640.webp 640w, /images/works/works-22-progress.webp 1000w" sizes="(min-width: 1024px) 320px, (min-width: 768px) 330px, calc(84vw - 58px)" alt="換気口まわりの基礎コンクリートの表面に、アラミド繊維シートを貼り付けた施工中の様子" width="1000" height="750" loading="lazy" decoding="async" />
+              <figcaption class="works-card__tag works-card__tag--after"><span class="works-card__tag-ja">施工中</span></figcaption>
+            </figure>
+            <figure class="works-card__shot works-card__shot--after">
+              <img src="/images/works/works-22-after.webp" srcset="/images/works/works-22-after-640.webp 640w, /images/works/works-22-after.webp 1000w" sizes="(min-width: 1024px) 320px, (min-width: 768px) 330px, calc(84vw - 58px)" alt="施工完了後の床下換気口まわりの基礎コンクリート（施工前と同じ箇所）" width="1000" height="750" loading="lazy" decoding="async" />
+              <figcaption class="works-card__tag works-card__tag--after"><span class="works-card__tag-ja">施工後</span></figcaption>
+            </figure>
+          </div>
+          <p class="works-card__desc">床下換気口周辺に生じた大きなひび割れやコンクリートの欠損を補修。アラミド繊維シートを使用した基礎補強工事を実施しました。</p>
+          <p class="works-card__case"><a class="works-card__case-link" href="/works/foundation-reinforcement-03/">施工事例を詳しく見る<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+        </li>
         <li class="works-card" data-case="20" data-category="基礎コンクリート補修・補強工事">
           <div class="works-card__head">
             <h3 class="works-card__title">基礎コンクリート補修・補強工事</h3>
