@@ -1,0 +1,38 @@
+# Pull Request ごとの自動テスト（本番には何も送らない・何も変更しない）
+# ・GA4・フォーム送信先・電話・LINE・canonical・index設定が消えていないか
+# ・リンク切れ、構造化データ、保護ファイル（CNAME・js/main.js・robots.txt）、誇大表現
+# ・Webフォントのサブセットに足りない文字がないか
+# ・変更したページを 320 / 390 / 1440px で表示して、はみ出し・画像・JSエラーがないか
+name: サイトの自動テスト
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: HTMLと計測・問い合わせ導線のチェック
+        run: python3 _tools/checks/site_check.py static --base origin/${{ github.base_ref || 'main' }}
+      - name: Webフォントの文字チェック
+        run: python3 _tools/fonts/build_fonts.py --check
+      - name: 表示チェック（変更したページ）
+        run: |
+          BASE=origin/${{ github.base_ref || 'main' }}
+          CHANGED=$(git diff --name-only "$BASE"...HEAD)
+          PAGES=$(echo "$CHANGED" | grep -E '(^|/)index\.html$' | grep -v '^recruit/' | grep -v '^_' | sed -E 's#index\.html$##; s#^#/#' || true)
+          # CSS・JSを変えたときは主要ページをすべて確認する
+          if echo "$CHANGED" | grep -qE '^(css|js|fonts)/'; then
+            PAGES="/ /foundation-crack/ /shiroari/ /floor-repair/ /termite/ /foundation-repair/ /underfloor-repair/ /works/ $PAGES"
+          fi
+          PAGES=$(echo $PAGES | tr ' ' '\n' | sort -u | tr '\n' ' ')
+          if [ -z "$PAGES" ]; then echo "表示に関わる変更はありません"; exit 0; fi
+          python3 _tools/checks/site_check.py layout $PAGES

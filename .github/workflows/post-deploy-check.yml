@@ -1,0 +1,49 @@
+# 本番の確認：GitHub Pages の公開が終わるたび＋毎朝7時（日本時間）
+# 問題があれば Issue を作成してメールで知らせ、公開直後の失敗なら「直前の変更を取り消す」Pull Request を自動で作る。
+# 取り消しの反映（マージ）はオーナーの承認制（自動ではマージしない）。
+name: 本番サイトの確認
+on:
+  page_build:
+  schedule:
+    - cron: '0 22 * * *'   # 毎日 7:00 JST
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+concurrency:
+  group: post-deploy-check
+  cancel-in-progress: false
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: 公開の反映を待つ
+        if: github.event_name == 'page_build'
+        run: sleep 90
+      - name: 本番チェック
+        id: smoke
+        run: python3 _tools/checks/site_check.py smoke --json smoke.json
+      - name: 失敗したら Issue と取り消しPRを作成
+        if: failure() && steps.smoke.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          SHA=$(git rev-parse HEAD)
+          BODY=$(python3 -c "import json;d=json.load(open('smoke.json'));print('\n'.join('- '+e for e in d['errors'][:40]))")
+          TITLE="本番チェックで問題を検出（$(date -u -d '+9 hours' '+%Y-%m-%d %H:%M') JST）"
+          gh issue create --title "$TITLE" --body "$(printf '本番サイトの自動確認で問題が見つかりました。\n\n%s\n\n直近の公開コミット: %s\n実行ログ: %s/%s/actions/runs/%s' "$BODY" "$SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+          if [ "${{ github.event_name }}" = "page_build" ]; then
+            git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            BR="rollback/${SHA:0:7}"
+            git checkout -b "$BR"
+            if git revert --no-edit "$SHA"; then
+              git push origin "$BR"
+              gh pr create --base main --head "$BR" --title "【取り消し】${SHA:0:7} の変更を元に戻す（本番チェック失敗）" \
+                --body "本番チェックの失敗を受けて自動で作成した取り消しPRです。内容を確認し、問題の原因がこの変更であればマージしてください（マージすると本番が元に戻ります）。"
+            fi
+          fi
