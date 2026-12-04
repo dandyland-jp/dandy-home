@@ -16,6 +16,10 @@
   - 欧文（Manrope / Montserrat / Bodoni Moda）と和文の予備フォント一式は Google Fonts の
     配信ファイルをそのまま fonts/files/ に置く。予備フォントは fonts/fonts-fallback.css で
     ページ表示後に読み込まれ、サブセットにない文字だけが正しい書体で補われる。
+  - さらにページごとに「最初の画面」（スマホ〜PCの各画面サイズで、開いた直後に見える範囲と
+    ヘッダー・固定表示の部分）の文字だけを含む小さなサブセットを作り、fonts/fv/<ページ名>.css に置く。
+    各ページはまずこれだけを読み込み、そのあとでサイト共通の fonts/fonts.css（全文字）を読み込む。
+    同じ版のフォントから同時に作るため、どちらで表示されても字形は同じ。
 """
 import base64, hashlib, html, http.server, json, os, re, shutil, socket, struct, subprocess
 import sys, tempfile, threading, time, urllib.parse, urllib.request
@@ -39,7 +43,12 @@ JP = {'Noto Sans JP': '400..700', 'Shippori Mincho': [500, 600, 700]}
 SUBSET_NAME = {'Noto Sans JP': 'notosansjp', 'Shippori Mincho': 'shipporimincho'}
 # 常にサブセットへ入れる文字（半角・ノーブレーク・全角スペース）
 ALWAYS = '  　'
-WIDTHS = [320, 375, 390, 768, 1024, 1200, 1440]
+# 集計する画面サイズ（幅, 高さ）。高さは「最初の画面」の判定に使う（主なスマホ・タブレット・PCの大きさ）
+VIEWPORTS = [(320, 640), (360, 780), (375, 812), (390, 844), (412, 915), (430, 932),
+             (768, 1024), (1024, 768), (1200, 900), (1366, 768), (1440, 900), (1920, 1080)]
+# 「最初の画面」の判定の余裕（表示の途中で少し動く要素や端末差に備え、画面の高さの15%下まで含める）
+FV_MARGIN = 1.15
+FV = os.path.join(FONTS, 'fv')  # ページごとの最初の画面用 CSS
 LICENSES = {'Noto Sans JP': 'notosansjp', 'Shippori Mincho': 'shipporimincho', 'Manrope': 'manrope',
             'Montserrat': 'montserrat', 'Bodoni Moda': 'bodonimoda'}
 
@@ -61,6 +70,19 @@ def pages():
     return ['/' + p[:-len('index.html')] if p.endswith('index.html') else '/' + p for p in out]
 
 
+def slug(path):
+    """ページのパス → 最初の画面用 CSS の名前（/ → top、/works/termite-01/ → works-termite-01）"""
+    return path.strip('/').replace('/index.html', '').replace('.html', '').replace('/', '-') or 'top'
+
+
+def fv_href(path):
+    return f'/fonts/fv/{slug(path)}.css'
+
+
+def page_file(path):
+    return os.path.join(ROOT, path.lstrip('/'), 'index.html') if path.endswith('/') else os.path.join(ROOT, path.lstrip('/'))
+
+
 def serve():
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *a, **k):
@@ -68,6 +90,12 @@ def serve():
 
         def log_message(self, *a):
             pass
+
+        def handle(self):
+            try:
+                super().handle()
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # 集計中に次のページへ移ると、読み込み途中の通信が切れる（問題なし）
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Quiet)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
@@ -157,45 +185,73 @@ class Chrome:
 
 
 # 表示中のすべての文字について、font-family の並び・太さを集める（閉じたダイアログ・擬似要素・入力欄の仮表示文字を含む）
+# 4番目の値は「最初の画面」の文字かどうか：開いた直後に画面（＋余裕）に入る要素、またはヘッダー・固定表示
+# （position: fixed / sticky。スマホのメニューや追従ボタンなど、すぐ操作できる部分）の中の要素
 COLLECT = r"""(() => {
-  const out = [];
-  const add = (cs, text) => { if (text) out.push([cs.fontFamily, cs.fontWeight, text]); };
+  scrollTo(0, 0);
+  const H = innerHeight * __FV_MARGIN__, out = [], pin = new Map();
+  const pinned = el => {
+    if (!el || el === document.body) return false;
+    if (pin.has(el)) return pin.get(el);
+    const p = getComputedStyle(el).position;
+    const v = p === 'fixed' || p === 'sticky' || el.matches('body > header') || pinned(el.parentElement);
+    pin.set(el, v);
+    return v;
+  };
+  const fv = el => { const r = el.getBoundingClientRect(); return (r.width > 0 && r.top < H && r.bottom > 0) || pinned(el); };
+  const add = (cs, text, el) => { if (text) out.push([cs.fontFamily, cs.fontWeight, text, fv(el)]); };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let n;
   while ((n = walker.nextNode())) {
     const el = n.parentElement;
     if (!el || el.closest('script,style,noscript,template') || !n.nodeValue.trim()) continue;
-    add(getComputedStyle(el), n.nodeValue);
+    add(getComputedStyle(el), n.nodeValue, el);
   }
   document.querySelectorAll('[placeholder],input[value],button[value]').forEach(el => {
-    add(getComputedStyle(el), (el.getAttribute('placeholder') || '') + (el.type === 'hidden' ? '' : (el.getAttribute('value') || '')));
+    add(getComputedStyle(el), (el.getAttribute('placeholder') || '') + (el.type === 'hidden' ? '' : (el.getAttribute('value') || '')), el);
   });
   document.querySelectorAll('*').forEach(el => {
     for (const p of ['::before', '::after', '::marker']) {
       const cs = getComputedStyle(el, p), c = cs.content;
-      if (c && /^["']/.test(c)) add(cs, c.slice(1, -1).replace(/\\([0-9a-fA-F]{1,6}) ?/g, (m, h) => String.fromCodePoint(parseInt(h, 16))));
+      if (c && /^["']/.test(c)) add(cs, c.slice(1, -1).replace(/\\([0-9a-fA-F]{1,6}) ?/g, (m, h) => String.fromCodePoint(parseInt(h, 16))), el);
     }
   });
   return JSON.stringify(out);
-})()"""
+})()""".replace('__FV_MARGIN__', str(FV_MARGIN))
+
+# ページの読み込み（写真 → 最初の画面のフォント → 全文字のフォント）が終わるまで待つ（最長10秒）
+SETTLE = r"""new Promise(done => {
+  const t0 = Date.now();
+  (function wait() {
+    const sheets = [].every.call(document.querySelectorAll('link[rel=stylesheet]'), l => !!l.sheet || l.media === 'print');
+    if ((window.firstViewLoaded && sheets && document.fonts.status === 'loaded') || Date.now() - t0 > 10000) {
+      document.fonts.ready.then(() => requestAnimationFrame(() => requestAnimationFrame(() => done(true))));
+    } else setTimeout(wait, 100);
+  })();
+})"""
 
 
 def collect_usage():
-    """[(font-familyの並び, 太さ, 文字列)] を全ページ・全画面幅で集める"""
+    """全ページ・全画面サイズで [(font-familyの並び, 太さ, 文字列, 最初の画面か)] を集める。
+    戻り値は (全ページ分の行, {ページのパス: そのページの行})"""
     srv = serve()
     base = f'http://127.0.0.1:{srv.server_address[1]}'
     chrome = Chrome()
-    usage = []
+    usage, per_page = [], {}
     try:
         for path in pages():
-            for w in WIDTHS:
-                chrome.call('Emulation.setDeviceMetricsOverride', width=w, height=900, deviceScaleFactor=1, mobile=w < 768)
+            rows = []
+            for w, h in VIEWPORTS:
+                chrome.call('Emulation.setDeviceMetricsOverride', width=w, height=h, deviceScaleFactor=1, mobile=w < 768)
                 chrome.call('Page.navigate', url=base + path)
                 for _ in range(100):
                     time.sleep(0.1)
                     if chrome.eval('document.readyState') == 'complete':
                         break
-                usage += json.loads(chrome.eval(COLLECT))
+                chrome.eval(SETTLE)
+                rows += json.loads(chrome.eval(COLLECT))
+            per_page[path] = rows
+            usage += rows
             log(f'  集計: {path}')
     finally:
         chrome.close()
@@ -205,8 +261,8 @@ def collect_usage():
         src = open(os.path.join(ROOT, js), encoding='utf-8').read()
         src = re.sub(r'/\*.*?\*/|//[^\n]*', '', src, flags=re.S)
         for lit in re.findall(r'"((?:[^"\\\n]|\\.)*)"|\'((?:[^\'\\\n]|\\.)*)\'', src):
-            usage.append(('"Manrope", "Noto Sans JP"', '400', lit[0] or lit[1]))
-    return usage
+            usage.append(('"Manrope", "Noto Sans JP"', '400', lit[0] or lit[1], False))
+    return usage, per_page
 
 
 # ---------------------------------------------------------------- 文字の振り分け
@@ -253,7 +309,7 @@ def assign(usage):
     need = {'Noto Sans JP': set(ALWAYS)}
     for w in JP['Shippori Mincho']:
         need[f'Shippori Mincho {w}'] = set(ALWAYS)
-    for family_list, weight, text in usage:
+    for family_list, weight, text, *_ in usage:
         stack = [f.strip().strip('"\'') for f in family_list.split(',')]
         weight = int(float(weight))
         for ch in set(text):
@@ -333,27 +389,97 @@ def refresh_google():
     log('  ライセンス文書: OFL.txt を取得')
 
 
-def build_subsets(need):
+def local_version(fam):
+    """fonts/files/ にある予備フォントの版（例: v57）。サブセットも必ず同じ版から作る"""
+    slug = SUBSET_NAME[fam]
+    vs = {n.split('_')[1] for n in os.listdir(FILES) if n.startswith(slug + '_v')} if os.path.isdir(FILES) else set()
+    return vs.pop() if len(vs) == 1 else None
+
+
+def make_subset(key, chars, prefix=''):
+    """Google Fonts の text= 指定でサブセットを1つ作り、(ファイル名, @font-face) を返す"""
+    fam = 'Noto Sans JP' if key == 'Noto Sans JP' else 'Shippori Mincho'
+    wght = JP[fam] if fam == 'Noto Sans JP' else key.rsplit(' ', 1)[1]
+    f = faces(google_css(fam, wght, chars))
+    assert len(f) == 1, f'{key}: Google Fonts の応答が想定外です'
+    ver = (urllib.parse.parse_qs(urllib.parse.urlparse(f[0]['url']).query).get('v') or [None])[0]
+    want = local_version(fam)
+    if want and ver != want:
+        sys.exit(f'{fam}: Google Fonts の版（{ver}）が予備フォントの版（{want}）と違います。字形がずれないよう中止しました。'
+                 '\n  python3 _tools/fonts/build_fonts.py --refresh で全体を同じ版に取り直してください（README「フォントの版を更新するとき」）。')
+    data = fetch(f[0]['url'], binary=True)
+    name = f"{prefix}{SUBSET_NAME[fam]}-{wght.replace('..', '-')}-{hashlib.sha1(data).hexdigest()[:10]}.woff2"
+    open(os.path.join(SUBSET, name), 'wb').write(data)
+    rule = (f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{wght.replace('..', ' ')};font-display:swap;"
+            f"src:url(/fonts/subset/{name}) format('woff2');unicode-range:{ranges_css(chars)};}}")
+    return name, rule, len(data)
+
+
+def fv_need(rows, full):
+    """最初の画面に表示される和文の文字（書体・太さごと）。スペースしかない書体・太さは作らない"""
+    out = {}
+    for k, chars in assign([r for r in rows if r[3]]).items():
+        chars = ''.join(sorted(set(chars) & set(full.get(k, ''))))
+        if set(chars) - set(ALWAYS):
+            out[k] = chars
+    return out
+
+
+def build_subsets(need, per_page):
+    """全文字のサブセット（fonts/fonts.css）と、ページごとの最初の画面用サブセット（fonts/fv/*.css）を作る"""
     os.makedirs(SUBSET, exist_ok=True)
-    keep = set()
-    out = []
+    os.makedirs(FV, exist_ok=True)
+    keep, out, made = set(), [], {}
     for key, chars in need.items():
-        fam = 'Noto Sans JP' if key == 'Noto Sans JP' else 'Shippori Mincho'
-        wght = JP[fam] if fam == 'Noto Sans JP' else key.rsplit(' ', 1)[1]
-        f = faces(google_css(fam, wght, chars))
-        assert len(f) == 1, f'{key}: Google Fonts の応答が想定外です'
-        data = fetch(f[0]['url'], binary=True)
-        name = f"{SUBSET_NAME[fam]}-{wght.replace('..', '-')}-{hashlib.sha1(data).hexdigest()[:10]}.woff2"
-        open(os.path.join(SUBSET, name), 'wb').write(data)
+        name, rule, size = make_subset(key, chars)
         keep.add(name)
-        weight = wght.replace('..', ' ')
-        out.append(f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{weight};font-display:swap;"
-                   f"src:url(/fonts/subset/{name}) format('woff2');unicode-range:{ranges_css(chars)};}}")
-        log(f'  サブセット: {key}  {len(chars)}文字  {len(data) // 1024}KB  {name}')
+        out.append(rule)
+        log(f'  サブセット（全文字）: {key}  {len(chars)}文字  {size // 1024}KB  {name}')
+    latin = open(LATIN_CSS).read()
+    fv_state, css_keep = {}, set()
+    for path, rows in per_page.items():
+        fv = fv_need(rows, need)
+        fv_state[path] = fv
+        rules, total = [], 0
+        for key, chars in fv.items():
+            if (key, chars) not in made:
+                made[(key, chars)] = make_subset(key, chars, 'fv-')
+            name, rule, size = made[(key, chars)]
+            keep.add(name)
+            rules.append(rule)
+            total += size
+        css_name = slug(path) + '.css'
+        css_keep.add(css_name)
+        open(os.path.join(FV, css_name), 'w').write(
+            f'/* {path} の最初の画面用Webフォント（自動生成：_tools/fonts/build_fonts.py。手で編集しない）。\n'
+            '   このあとで /fonts/fonts.css（全文字）が読み込まれる */\n' + latin + '\n'.join(rules) + '\n')
+        log(f'  最初の画面用: {path}  ' + '、'.join(f'{k} {len(v)}文字' for k, v in fv.items()) + f'  計{total // 1024}KB')
     for old in os.listdir(SUBSET):
         if old not in keep:
             os.remove(os.path.join(SUBSET, old))
-    return out
+    for old in os.listdir(FV):
+        if old not in css_keep:
+            os.remove(os.path.join(FV, old))
+    return out, fv_state
+
+
+def check_fv(per_page, need, have):
+    """ページごとの最初の画面用サブセットの確認（問題があっても表示は崩れないため「注意」として表示する）"""
+    notes = []
+    for path, rows in per_page.items():
+        href = fv_href(path)
+        html = open(page_file(path), encoding='utf-8').read()
+        if f'href="{href}"' not in html:
+            notes.append(f'{path}: <head> が最初の画面用フォント {href} を読み込んでいません（全文字のフォントで表示されるため、最初の画面の文字の表示が遅くなります）')
+            continue
+        if not os.path.exists(os.path.join(FV, slug(path) + '.css')):
+            notes.append(f'{path}: {href} がありません')
+        old = have.get('fv', {}).get(path, {})
+        for k, v in fv_need(rows, need).items():
+            miss = ''.join(sorted(set(v) - set(old.get(k, ''))))
+            if miss:
+                notes.append(f'{path}: 最初の画面用 {k} に {len(miss)}文字 足りません  {miss}')
+    return notes
 
 
 def main():
@@ -366,11 +492,18 @@ def main():
         log('Google Fonts から欧文フォント・予備フォントを取得しています…')
         refresh_google()
     log('サイトで使われている文字を集計しています…')
-    need = assign(collect_usage())
+    usage, per_page = collect_usage()
+    need = assign(usage)
     if mode == '--check':
         have = json.load(open(STATE, encoding='utf-8')) if os.path.exists(STATE) else {}
         missing = {k: ''.join(sorted(set(v) - set(have.get(k, '')))) for k, v in need.items()}
         missing = {k: v for k, v in missing.items() if v}
+        notes = check_fv(per_page, need, have)
+        for n in notes:
+            log('  注意 ' + n)
+        if notes:
+            log('最初の画面用のフォントが最新ではありません（表示は崩れず、全文字のフォントで補われます）。'
+                '速度を保つには build_fonts.py を実行してください。')
         if not missing:
             log('OK：サブセットに足りない文字はありません。')
             return
@@ -380,12 +513,12 @@ def main():
             '速度を保つには build_fonts.py を実行してください。')
         sys.exit(1)
     log('サブセットを作成しています…')
-    subset_faces = build_subsets(need)
+    subset_faces, fv_state = build_subsets(need, per_page)
     css = ('/* Webフォント（自動生成：_tools/fonts/build_fonts.py。手で編集しない） */\n'
            + open(LATIN_CSS).read() + '\n'.join(subset_faces) + '\n')
     open(os.path.join(FONTS, 'fonts.css'), 'w').write(css)
-    json.dump(need, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True)
-    log('完了：fonts/fonts.css を更新しました。表示を確認してから commit してください。')
+    json.dump(dict(need, fv=fv_state), open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1, sort_keys=True)
+    log('完了：fonts/fonts.css と fonts/fv/ を更新しました。表示を確認してから commit してください。')
 
 
 if __name__ == '__main__':
