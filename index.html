@@ -204,6 +204,69 @@
       document.head.appendChild(s);
     })();
   </script>
+  <style id="hero-video-style">
+    /* ===== ファーストビュー動画（TOPページのみ・動画の読み込みは下部の hero-video スクリプト） ===== */
+    .hero__video {
+      position: absolute; top: 0; right: 0; bottom: 0; left: 0;
+      width: 100%; height: 100%; object-fit: cover; object-position: center;
+      opacity: 0; transition: opacity 1.2s ease; pointer-events: none;
+    }
+    .hero__video.is-playing { opacity: 1; }
+    /* PC・タブレット：文字の背面はもともと黒なので、動画は右側70%の枠に置き、左端は黒へ自然に溶け込ませる。
+       右端（縦書きコピーの背面）も少しだけ暗く落として、コピーの読みやすさを保つ */
+    @media (min-width: 768px) {
+      .hero__video {
+        left: auto; width: 70%;
+        -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 70%, rgba(0,0,0,.62) 100%);
+                mask-image: linear-gradient(90deg, transparent 0%, #000 28%, #000 70%, rgba(0,0,0,.62) 100%);
+      }
+    }
+    @media (min-width: 1200px) {
+      .hero.has-video .hero__side-copy-text { text-shadow: 0 1px 2px rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.65); }
+      .hero.has-video .hero__side-copy-sub { color: rgba(245, 243, 238, 0.72); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+    }
+    .hero__bg.is-video { background-image: none !important; }
+    /* 動画の明るさ（2026-12-07）：1199px以下では、静止画用の暗いオーバーレイ（右端でも黒58%）と写真用の明るさ調整が
+       動画にも重なり、1200px以上より大幅に暗くなっていた。動画の再生中だけ、PC（1200px以上）と同じ明暗のグラデーションに
+       1.2秒かけて切り替え、画面幅を変えても明るさが急に変わらないようにする。静止画のとき（動画なし）の見た目は変えない */
+    @media (min-width: 768px) and (max-width: 1199px) {
+      .hero__bg { transition: filter .8s ease; }
+      .hero__bg.is-video { filter: none; }
+      .hero__overlay { background: none; }
+      .hero__overlay::before, .hero__overlay::after { content: ""; position: absolute; inset: 0; transition: opacity 1.2s ease; }
+      .hero__overlay::before { background: linear-gradient(90deg, rgba(6, 6, 7, 0.96) 0%, rgba(6, 6, 7, 0.82) 50%, rgba(6, 6, 7, 0.58) 100%); }
+      .hero__overlay::after {
+        opacity: 0;
+        /* PCと同じ色・同じ右端の明るさで、文字の幅が画面に対して広いぶん、黒から映像への移り変わりをゆるやかにする */
+        background: linear-gradient(90deg, rgba(2, 2, 3, 1) 0%, rgba(2, 2, 3, 0.98) 28%, rgba(2, 2, 3, 0.9) 38%, rgba(2, 2, 3, 0.78) 46%,
+          rgba(2, 2, 3, 0.6) 54%, rgba(2, 2, 3, 0.42) 62%, rgba(2, 2, 3, 0.3) 70%, rgba(2, 2, 3, 0.22) 80%, rgba(2, 2, 3, 0.18) 90%, rgba(2, 2, 3, 0.16) 100%);
+      }
+      .hero.has-video .hero__overlay::before { opacity: 0; }
+      .hero.has-video .hero__overlay::after { opacity: 1; }
+    }
+    /* スマホ：写真用の明るさ調整（90%）を、動画の再生中は外す（文字の背面のグラデーションはそのまま） */
+    @media (max-width: 767px) {
+      .hero__bg { transition: filter .8s ease; }
+      .hero__bg.is-video { filter: none; }
+    }
+
+    /* 一時停止ボタン：控えめな金の細線の丸ボタン。動画があるときだけ表示 */
+    .hero__video-toggle {
+      position: absolute; z-index: 3; right: 16px; bottom: var(--space-6);
+      width: 34px; height: 34px; padding: 0; border-radius: 50%;
+      border: 1px solid rgba(195, 160, 90, 0.6); background: rgba(4, 4, 5, 0.45);
+      color: var(--hero-gold); cursor: pointer; display: grid; place-items: center;
+      opacity: 0; visibility: hidden; transition: opacity .6s ease, border-color .2s ease, background .2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hero__video-toggle.is-shown { opacity: 1; visibility: visible; }
+    .hero__video-toggle:hover { border-color: var(--hero-gold); background: rgba(4, 4, 5, 0.7); }
+    .hero__video-toggle:focus-visible { outline: 2px solid var(--hero-gold); outline-offset: 3px; }
+    .hero__video-toggle svg { width: 12px; height: 12px; display: block; }
+    .hero__video-toggle::before { content: ""; position: absolute; inset: -6px; } /* タップしやすい範囲を46pxに広げる */
+    @media (min-width: 768px) { .hero__video-toggle { right: 24px; } }
+    @media (min-width: 1200px) { .hero__video-toggle { right: 5%; bottom: calc(var(--hero-infobar-height, 116px) + var(--space-5)); } }
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">本文へスキップ</a>
@@ -1805,5 +1868,95 @@
   </div>
 
   <script src="/js/main.js?v=20261118-1" defer></script>
+  <script id="hero-video">
+    /* ===== ファーストビュー動画の読み込み =====
+       ・最初は今までどおり静止画を表示（LCPは静止画のまま）。
+       ・最初の画面の写真とWebフォントの読み込み完了（firstviewloaded）後、ブラウザが手すきになってから読み込む。
+       ・動きを減らす設定／データセーバー／遅い回線では読み込まない（静止画のまま）。
+       ・再生できなかった（iPhoneの低電力モード等）・読み込み失敗・10秒以内に再生されない → 静止画のまま。
+       ・画面外・タブ非表示の間は一時停止。一時停止ボタンで止めた場合は、その端末では次回以降も止めたまま。 */
+    (function () {
+      var log = window.__heroVideo = { events: [] };
+      function mark(n) { log.events.push([n, Math.round(performance.now())]); }
+      var hero = document.querySelector('.hero');
+      var bg = document.querySelector('.hero__bg');
+      if (!hero || !bg || !window.HTMLVideoElement) return;
+      var KEY = 'dandyHeroVideoPaused', userPaused = false;
+      try { userPaused = localStorage.getItem(KEY) === '1'; } catch (e) {}
+      var v = null, playing = false, visible = true, btn = null;
+      var ICON_PAUSE = '<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.6" height="9" fill="currentColor"/><rect x="7.4" y="1.5" width="2.6" height="9" fill="currentColor"/></svg>';
+      var ICON_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>';
+      function renderBtn() {
+        if (!btn) return;
+        btn.innerHTML = userPaused ? ICON_PLAY : ICON_PAUSE;
+        btn.setAttribute('aria-label', userPaused ? '背景動画を再生' : '背景動画を一時停止');
+        btn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+      }
+      function makeBtn() {
+        if (btn) return;
+        btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'hero__video-toggle';
+        btn.addEventListener('click', function () {
+          userPaused = !userPaused;
+          try { userPaused ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch (e) {}
+          renderBtn(); mark(userPaused ? 'user-pause' : 'user-play');
+          if (!userPaused && !v) load(); else sync();
+        });
+        renderBtn(); hero.appendChild(btn);
+        requestAnimationFrame(function () { btn.classList.add('is-shown'); });
+      }
+      function allowed() {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) { mark('skip:reduced-motion'); return false; }
+        var c = navigator.connection;
+        if (c && c.saveData) { mark('skip:save-data'); return false; }
+        if (c && /(^|-)2g$|^3g$/.test(c.effectiveType || '')) { mark('skip:slow-' + c.effectiveType); return false; }
+        return true;
+      }
+      function sync() {
+        if (!v || !playing) return;
+        if (visible && !document.hidden && !userPaused) v.play().catch(function () {}); else v.pause();
+      }
+      function load() {
+        var ver = matchMedia('(max-width: 767px)').matches ? 'sp' : 'pc';
+        var base = '/images/hero/video/hero-bplus5-' + ver;
+        v = document.createElement('video');
+        var types = [['av1', 'video/mp4; codecs="av01.0.08M.10"', '.av1.mp4'], ['hevc', 'video/mp4; codecs="hvc1.2.4.L120.B0"', '.hevc.mp4'], ['h264', 'video/mp4; codecs="avc1.640028"', '.h264.mp4']];
+        var pick = types.filter(function (t) { return v.canPlayType(t[1]) === 'probably'; })[0] || types[2];
+        log.codec = pick[0]; log.src = base + pick[2];
+        v.className = 'hero__video';
+        v.muted = true; v.defaultMuted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+        v.setAttribute('disablepictureinpicture', ''); v.setAttribute('disableremoteplayback', '');
+        v.preload = 'auto';
+        var done = false, timer;
+        function fail(why) {
+          if (done) return; done = true; clearTimeout(timer); mark('fallback:' + why);
+          v.removeAttribute('src'); try { v.load(); } catch (e) {} if (v.parentNode) v.parentNode.removeChild(v); v = null;
+          if (btn) { btn.parentNode.removeChild(btn); btn = null; }
+        }
+        v.addEventListener('playing', function () {
+          if (done) return; done = true; playing = true; clearTimeout(timer); mark('playing');
+          v.classList.add('is-playing'); hero.classList.add('has-video'); makeBtn();
+          setTimeout(function () { bg.classList.add('is-video'); }, 1300);
+        });
+        v.addEventListener('error', function () { fail('error'); });
+        timer = setTimeout(function () { fail('timeout'); }, 10000);
+        v.src = log.src; mark('request');
+        bg.appendChild(v);
+        var p = v.play();
+        // 自動再生が許可されない（低電力モード等）・形式非対応はすぐ静止画へ。その他の一時的な中断は再生開始かタイムアウトを待つ
+        if (p && p.catch) p.catch(function (e) { var n = e && e.name; if (n === 'NotAllowedError' || n === 'NotSupportedError') fail('play-rejected:' + n); else mark('play-interrupted:' + n); });
+      }
+      function start() {
+        if (!allowed()) return;
+        if (userPaused) { mark('skip:user-paused'); makeBtn(); return; }
+        load();
+      }
+      if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; sync(); }).observe(bg);
+      document.addEventListener('visibilitychange', sync);
+      function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(start, { timeout: 2000 }); }
+      if (window.firstViewLoaded) idle(); else addEventListener('firstviewloaded', idle, { once: true });
+    })();
+  </script>
 </body>
 </html>
