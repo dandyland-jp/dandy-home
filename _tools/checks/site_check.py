@@ -352,7 +352,14 @@ def layout(paths, out=None):
 
 
 # ------------------------------------------------------------------ smoke（本番）
-def fetch(url, timeout=30):
+# 一時的な障害（5xx・タイムアウト・接続失敗）だけを再試行する。4xx（404など）は恒久的な不具合として再試行しない
+RETRY_WAITS = [5, 15, 45]      # 1つのURLにつき最大3回まで再試行（待ち時間：秒）
+RETRY_BUDGET = 20              # 1回のチェック全体での再試行の上限（超えたら再試行せず、そのまま失敗とする）
+_retry = {'used': 0, 'recovered': []}
+_sleep = time.sleep            # 検証用に差し替えられるようにしておく
+
+
+def _fetch_once(url, timeout):
     req = urllib.request.Request(url, headers={'User-Agent': 'dandy-home-site-check/1.0', 'Cache-Control': 'no-cache'})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -361,6 +368,21 @@ def fetch(url, timeout=30):
         return e.code, b''
     except Exception as e:
         return 0, str(e).encode()
+
+
+def fetch(url, timeout=30):
+    st, body = _fetch_once(url, timeout)
+    tries = [st]
+    for wait in RETRY_WAITS:
+        if not (st == 0 or st >= 500) or _retry['used'] >= RETRY_BUDGET:
+            break
+        _retry['used'] += 1
+        _sleep(wait)
+        st, body = _fetch_once(url, timeout)
+        tries.append(st)
+    if len(tries) > 1 and st == 200:
+        _retry['recovered'].append(f'{url}（{"→".join(str(t) for t in tries)}）')
+    return st, body
 
 
 def smoke(site=SITE, out=None):
@@ -392,6 +414,10 @@ def smoke(site=SITE, out=None):
     for p in ('/sitemap.xml', '/robots.txt'):
         st, _ = fetch(site + p)
         (R.ok if st == 200 else R.err)(f'{p}: HTTP {st}')
+    for m in _retry['recovered']:
+        R.warn(f'一時的なエラーから再試行で回復：{m}')
+    if _retry['used'] >= RETRY_BUDGET:
+        R.warn(f'再試行の上限（{RETRY_BUDGET}回）に達しました。広い範囲の障害の可能性があります')
     if not R.errors:
         R.ok(f'本番 {len(pages)}ページ・ファイル {len(checked_assets)}件：HTTP 200、GA4・フォーム・電話・LINE・canonical すべて正常')
     R.finish(out)
