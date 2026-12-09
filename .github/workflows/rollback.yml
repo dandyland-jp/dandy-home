@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write   # 取り消しPRで CI（サイトの自動テスト）を起動するため
 jobs:
   revert:
     runs-on: ubuntu-latest
@@ -22,10 +23,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHA_IN: ${{ inputs.sha }}
         run: |
-          SHA=$(git rev-parse --verify "$SHA_IN^{commit}")
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          BR="rollback/${SHA:0:7}-$(date +%s)"
-          git checkout -b "$BR"
-          if [ "$(git rev-list --parents -n 1 "$SHA" | wc -w)" -gt 2 ]; then git revert --no-edit -m 1 "$SHA"; else git revert --no-edit "$SHA"; fi
-          git push origin "$BR"
-          gh pr create --base main --head "$BR" --title "【取り消し】${SHA:0:7} の変更を元に戻す" --body "手動で依頼された取り消しPRです。マージすると本番が元に戻ります。"
+          # 取り消しPRの作成まで（自動マージはしない）。マージコミット対応・対象の確認・重複防止・CI起動は make_rollback.sh で行う
+          ROLLBACK_REASON="手動で依頼された取り消しPRです。" bash _tools/checks/make_rollback.sh "$SHA_IN" manual
