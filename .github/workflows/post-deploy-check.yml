@@ -12,13 +12,19 @@ permissions:
   issues: write
   pull-requests: write
   actions: write   # 取り消しPRで CI（サイトの自動テスト）を起動するため
-concurrency:
-  group: post-deploy-check
-  cancel-in-progress: false
 jobs:
+  gate:   # 起動元の確認だけを先に行う（main で動くときだけ・手動起動はオーナーだけ）。ここを通った実行だけが順番待ちに入る
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || github.triggering_actor == 'dandyland-jp')
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "起動元を確認しました（${{ github.event_name }} / ${{ github.triggering_actor }}）"
   smoke:
+    needs: gate
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:   # 順番待ちは監視どうしだけ（取り消しの実行とは分ける。起動元の確認を通った実行だけが入る）
+      group: post-deploy-check
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,24 +65,31 @@ jobs:
           TITLE="本番チェックで問題を検出（$(date -u -d '+9 hours' '+%Y-%m-%d %H:%M') JST）"
           NOTE=""; [ "${{ steps.kind.outputs.kind }}" = "unreachable" ] && NOTE="（すべてのURLに接続できませんでした。サーバー・通信の障害、または監視側の通信障害の可能性があります。取り消しPRは作りません）"
           MSG="$(printf '本番サイトの自動確認で問題が見つかりました（一時的なエラーは最大3回まで再試行済み）。%s\n\n%s\n\n直近の公開コミット: %s\n実行ログ: %s/%s/actions/runs/%s' "$NOTE" "$BODY" "$SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
-          # 重複防止：未解決の「本番チェックで問題を検出」Issue があれば、新しく作らずコメントを追記する
-          OPEN=$(gh issue list --state open --search '"本番チェックで問題を検出" in:title' --json number --jq '.[0].number // empty')
-          if [ -n "$OPEN" ]; then gh issue comment "$OPEN" --body "$(printf '【再発・継続】%s\n\n%s' "$TITLE" "$MSG")"; else gh issue create --title "$TITLE" --body "$MSG"; fi
+          # 重複防止：Actions が作った未解決の「本番チェックで問題を検出」Issue があれば、新しく作らずコメントを追記する
+          # （第三者が同じ題名の Issue を作っても、そこには書き込まない）
+          OPEN=$(gh issue list --state open --author app/github-actions --search '"本番チェックで問題を検出" in:title' --json number --jq '.[0].number // empty')
+          if [ -n "$OPEN" ]; then gh issue comment "$OPEN" --body "$(printf '【再発・継続】%s\n\n%s' "$TITLE" "$MSG")"; else OPEN=$(gh issue create --title "$TITLE" --body "$MSG" | grep -oE '[0-9]+$'); fi
           if [ "${{ steps.kind.outputs.kind }}" = "unreachable" ]; then
             # すべて接続できない（HTTP 0）＝サーバー・通信側の障害、または監視側の通信障害の可能性。内容の取り消しでは直らないため取り消しPRは作らない
             echo "すべてのURLに接続できませんでした。取り消しPRは作りません（Issue で通知済み）。" | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ "${{ github.event_name }}" = "page_build" ]; then
             git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             # 取り消しPRの作成まで（自動マージはしない）。マージコミット対応・他の変更を巻き戻さない確認・重複防止・CI起動は make_rollback.sh で行う
-            ROLLBACK_REASON="本番チェックの失敗を受けて自動で作成した取り消しPRです。" ROLLBACK_TITLE_SUFFIX="（本番チェック失敗）" \
-              bash _tools/checks/make_rollback.sh "$SHA" auto || echo "取り消しPRは作成しませんでした（理由は上の表示を参照）。Issue で通知済みです。"
+            RC=0; OUT=$(ROLLBACK_REASON="本番チェックの失敗を受けて自動で作成した取り消しPRです。" ROLLBACK_TITLE_SUFFIX="（本番チェック失敗）" \
+              bash _tools/checks/make_rollback.sh "$SHA" auto 2>&1) || RC=$?
+            echo "$OUT"
+            if [ "$RC" != 0 ]; then
+              # 取り消しPRを作れなかった理由を Issue に書き、オーナーに確実に知らせる
+              echo "取り消しPRは作成しませんでした（終了コード $RC）。理由を Issue に記録します。" | tee -a "$GITHUB_STEP_SUMMARY"
+              [ -n "$OPEN" ] && gh issue comment "$OPEN" --body "$(printf '【取り消しPRは自動作成されませんでした】終了コード %s\n\n%s\n\n対応：内容を確認し、必要なら Actions の「変更の取り消し（ロールバック）」で手動作成するか、オーナーが手作業で元に戻してください。' "$RC" "$(printf '%s' "$OUT" | grep -v '^\s*$' | tail -4)")" || true
+            fi
           fi
       - name: 回復したら未解決の Issue に記録（Issue を閉じるのはオーナー）
         if: success()
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          OPEN=$(gh issue list --state open --search '"本番チェックで問題を検出" in:title' --json number --jq '.[0].number // empty')
+          OPEN=$(gh issue list --state open --author app/github-actions --search '"本番チェックで問題を検出" in:title' --json number --jq '.[0].number // empty')
           LAST=$( [ -n "$OPEN" ] && gh api "repos/$GITHUB_REPOSITORY/issues/$OPEN/comments?per_page=100" --jq '.[-1].body // ""' || true)
           if [ -n "$OPEN" ] && ! printf '%s' "$LAST" | grep -q '正常に戻りました'; then   # 同じ回復の記録を毎日重ねない
             gh issue comment "$OPEN" --body "$(printf '本番チェックが正常に戻りました（%s JST）。内容を確認のうえ、問題なければこの Issue を閉じてください。\n実行ログ: %s/%s/actions/runs/%s' "$(date -u -d '+9 hours' '+%Y-%m-%d %H:%M')" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"

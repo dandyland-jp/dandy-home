@@ -3,6 +3,8 @@
 # ・リンク切れ、構造化データ、保護ファイル（CNAME・js/main.js・robots.txt）、誇大表現
 # ・Webフォントのサブセットに足りない文字がないか
 # ・変更したページを 320 / 390 / 1440px で表示して、はみ出し・画像・JSエラーがないか
+# 安全のため：PR のコードは読み取り権限だけ・Secret なしで実行する（pull_request_target は使わない）。
+#   チェック用のスクリプトは main のものを使い、PR 側での書き換えでテストを無効化させない。
 name: サイトの自動テスト
 on:
   pull_request:
@@ -20,6 +22,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false   # PR のコードから認証情報を使えないようにする
+      - name: チェック用スクリプトは main のものを使う（PR 側の書き換えでテストを無効化させない）
+        if: github.event_name == 'pull_request'
+        run: |
+          BASE=origin/${{ github.base_ref }}
+          SCRIPTS=$(git ls-tree -r --name-only "$BASE" -- _tools | grep -E '\.(py|sh)$' || true)
+          if ! git diff --quiet "$BASE"...HEAD -- $SCRIPTS; then echo "::warning::このPRはチェック用スクリプトを変更しています。変更後のスクリプトはマージ後に有効になります（このCIでは main のものを使用）。"; fi
+          [ -z "$SCRIPTS" ] || git checkout "$BASE" -- $SCRIPTS
       - name: HTMLと計測・問い合わせ導線のチェック
         run: python3 _tools/checks/site_check.py static --base origin/${{ github.base_ref || 'main' }}
       - name: Webフォントの文字チェック
