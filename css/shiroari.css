@@ -78,7 +78,7 @@ body.tm-page main {
   font-size: 1.0625rem;
 }
 
-/* 最低施工料金：880円/㎡の直下に、同じ画面で読みやすく */
+/* 最低施工料金：基本施工料金の直下に、同じ画面で読みやすく */
 .tm-min {
   display: flex;
   align-items: baseline;
@@ -154,6 +154,18 @@ body.tm-page main {
 
 .tm-rates dd span {
   font-size: 0.8125rem;
+}
+
+/* 税込の単価：税別の単価のすぐ下に、見落とされない大きさで */
+.tm-rates dd .tm-incl {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 1rem;
+  text-align: right;
+}
+
+.tm-rates dd .tm-incl b {
+  font-size: 1.375rem;
 }
 
 /* 安心材料（5年保証・5年間無料定期点検・現地調査無料） */
@@ -305,7 +317,7 @@ body.tm-page .fixed-cta__btn--tel {
    料金の計算例・安心材料・固定ボタン3つ）
    ========================================================================== */
 
-/* --- H1「シロアリ予防・駆除 880円/㎡〜（税込）」 --- */
+/* --- H1「シロアリ予防・駆除 900円/㎡〜」＋「税込990円/㎡〜」 --- */
 .tm-hero__title .tm-hero__t1 {
   font-size: clamp(1.625rem, 1.05rem + 2.9vw, 2.6rem);
   line-height: 1.35;
@@ -440,7 +452,7 @@ body.tm-page .fixed-cta__btn--tel {
     margin-bottom: var(--space-2);
   }
 
-  /* 見出し（H1）で「シロアリ予防・駆除 880円/㎡〜」を示しているため、料金カードの見出しと基本料金の行は
+  /* 見出し（H1）で「シロアリ予防・駆除 900円/㎡〜」と税込価格を示しているため、料金カードの見出しと基本料金の行は
      PC横並びのときだけ表示し、スマホでは最低施工料金から始めて1画面目に問い合わせボタンまで収める */
   .tm-hero .fc-price__label,
   .tm-hero .tm-rate {
@@ -694,6 +706,14 @@ body.tm-page .fixed-cta__btn--tel {
   line-height: 1.75;
 }
 
+/* 320〜374px：計算式の「×990円」が途中で改行しないよう、列の余白だけ詰める */
+@media (max-width: 374px) {
+  .tm-examples__table th,
+  .tm-examples__table td {
+    padding-inline: 0.2rem;
+  }
+}
+
 @media (min-width: 768px) {
   .tm-examples {
     padding: 1.5rem 1.75rem 1.6rem;
@@ -794,13 +814,13 @@ body.tm-page .fixed-cta__btn--form .fixed-cta__icon {
 /* ==========================================================================
    2026-11-22 価格訴求の強化（ファーストビュー）
    ・価格はすべてHTMLテキスト（画像に文字は入れない）。
-   ・スマホ：H1の「880円/㎡〜」を最大級の文字にし、すぐ下の料金カードで最低施工料金を示す
+   ・スマホ：H1の「900円/㎡〜」を最大級の文字にし、すぐ下の料金カードで最低施工料金を示す
      （並び順 料金→保証→問い合わせ→画像 は変えない）。
    ・PC（1024px以上）：左列を「メインビジュアルの上に価格を重ねた1枚のパネル」にし、
      最低施工料金もパネル内に表示。右の料金カードは注記・保証・問い合わせに絞る（同じ価格を二重に出さない）。
    ========================================================================== */
 
-/* 880 の数字をさらに大きく（320pxでも「880円/㎡〜」が1行に収まる大きさ） */
+/* 900 の数字をさらに大きく（320pxでも「900円/㎡〜」が1行に収まる大きさ） */
 .tm-hero__num {
   font-size: clamp(3.75rem, 0.8rem + 14vw, 5.5rem);
   line-height: 1;
@@ -811,15 +831,39 @@ body.tm-page .fixed-cta__btn--form .fixed-cta__icon {
   font-size: clamp(1.375rem, 0.95rem + 2.2vw, 2.125rem);
 }
 
-.tm-hero__tax {
+/* 主価格が税別であることの表示 */
+.tm-hero__ex {
   align-self: center;
-  margin-left: 0.4rem;
-  padding: 0.1rem 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.55);
+  margin: 0 0.75rem 0 0.4rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-family: var(--font-base);
+  font-weight: 700;
+  font-size: 0.9375rem;
   line-height: 1.5;
+  letter-spacing: 0;
   color: #fff;
+}
+
+/* 税込の単価（総額表示）：900円/㎡〜 のすぐ下の行に、はっきり読める大きさで */
+.tm-hero__tax {
+  flex: 0 0 auto;
+  margin: 0.3rem auto 0.1rem 0;
+  padding: 0.1rem 0.75rem 0.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: var(--radius-sm);
+  font-size: clamp(1.125rem, 1rem + 0.7vw, 1.5rem);
+  line-height: 1.25;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.tm-hero__tax b {
+  margin: 0 0.1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 1.45rem + 2vw, 2.75rem);
+  letter-spacing: 0.01em;
 }
 
 /* 最低施工料金（H1の直下）：スマホでは料金カード側で表示するため非表示 */

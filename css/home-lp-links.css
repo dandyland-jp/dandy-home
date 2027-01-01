@@ -176,6 +176,17 @@
   color: var(--hl-navy);
 }
 
+/* 税込の単価：税別の単価のすぐ下に、見落とされない大きさで */
+.hl-card__sub--incl {
+  font-size: 1.0625rem;
+}
+
+.hl-card__sub--incl b {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  letter-spacing: 0.01em;
+}
+
 .hl-card__note {
   margin-top: 0.6rem;
   font-size: 0.8125rem;
