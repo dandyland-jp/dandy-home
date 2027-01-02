@@ -80,6 +80,42 @@
   object-fit: cover;
 }
 
+/* シロアリのカード：食害 → 注入 → 散布 を1.5秒ごとに切り替える（4.5秒で1周）。
+   次の写真が0.6秒かけて透けながら現れる。下に敷いた注入の写真の上に2枚を重ね、不透明度だけを動かす。PCはカーソルを載せている間、止まる */
+.hl-card__media .hl-card__scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hl-card__scene--damage {
+    animation: hl-scene-damage 4.5s ease-in-out infinite;
+  }
+
+  .hl-card__scene--spray {
+    animation: hl-scene-spray 4.5s ease-in-out infinite;
+  }
+}
+
+@media (hover: hover) {
+  .hl-card:hover .hl-card__scene {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes hl-scene-damage {
+  0%, 20% { opacity: 1; }
+  33.33%, 86.67% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes hl-scene-spray {
+  0%, 53.33% { opacity: 0; }
+  66.67%, 99.99% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 /* 床のカードは施工写真がないため、床補修ページの説明図（イメージ図）を使う */
 .hl-card__media--illust {
   display: grid;
