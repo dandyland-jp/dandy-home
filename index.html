@@ -418,7 +418,7 @@
          各LPの料金を変えたときは、ここも必ず合わせる。
        ・カード全体をクリックできる（見出しのリンクを ::after でカード全面に広げる）。読み上げのリンク名は見出しのみ。
        ・スタイルは css/home-lp-links.css（css/style.css は変更しない）。ファーストビューの表示を遅らせないよう、このセクションの直前で読み込む。 -->
-  <link rel="stylesheet" href="/css/home-lp-links.css?v=20270101-1">
+  <link rel="stylesheet" href="/css/home-lp-links.css?v=20270102-1">
   <section class="section hl" id="price-menu" aria-labelledby="hl-title">
     <div class="container">
       <p class="section-eyebrow">料金のご案内</p>
@@ -427,8 +427,11 @@
       <ul class="hl__cards">
         <li class="hl-card">
           <div class="hl-card__media">
-            <img data-hold-src="/images/shiroari/shiroari-hero-640.webp" data-hold-srcset="/images/shiroari/shiroari-hero-640.webp 640w, /images/shiroari/shiroari-hero-1000.webp 1000w" sizes="(min-width: 1120px) 340px, (min-width: 1024px) calc(33vw - 34px), (min-width: 600px) 560px, calc(100vw - 40px)" alt="床下の木部と基礎まわりに薬剤を処理している施工中の様子" width="640" height="480" loading="lazy" decoding="async"><noscript><img src="/images/shiroari/shiroari-hero-640.webp" srcset="/images/shiroari/shiroari-hero-640.webp 640w, /images/shiroari/shiroari-hero-1000.webp 1000w" sizes="(min-width: 1120px) 340px, (min-width: 1024px) calc(33vw - 34px), (min-width: 600px) 560px, calc(100vw - 40px)" alt="床下の木部と基礎まわりに薬剤を処理している施工中の様子" width="640" height="480" loading="lazy" decoding="async"></noscript>
-            <span class="hl-card__label">当社の施工写真</span>
+            <img data-hold-src="/images/shiroari/termite-card-injection-640.webp" data-hold-srcset="/images/shiroari/termite-card-injection-640.webp 640w, /images/shiroari/termite-card-injection-1000.webp 1000w" sizes="(min-width: 1120px) 340px, (min-width: 1024px) calc(33vw - 34px), (min-width: 600px) 560px, calc(100vw - 40px)" alt="床下の土台に薬剤の注入器を差し込んでいる施工中の様子" width="640" height="360" loading="lazy" decoding="async"><noscript><img src="/images/shiroari/termite-card-injection-640.webp" srcset="/images/shiroari/termite-card-injection-640.webp 640w, /images/shiroari/termite-card-injection-1000.webp 1000w" sizes="(min-width: 1120px) 340px, (min-width: 1024px) calc(33vw - 34px), (min-width: 600px) 560px, calc(100vw - 40px)" alt="床下の土台に薬剤の注入器を差し込んでいる施工中の様子" width="640" height="360" loading="lazy" decoding="async"></noscript>
+            <!-- 食害 → 注入 → 散布 を1.5秒ごとに切り替える（上の注入の写真に2枚を重ね、css/home-lp-links.css で表示を切り替え）。動きを減らす設定の端末とJavaScript無効時は注入の写真だけを表示 -->
+            <img class="hl-card__scene hl-card__scene--spray" data-hold-src="/images/shiroari/termite-card-spray-640.webp" data-hold-srcset="/images/shiroari/termite-card-spray-640.webp 640w, /images/shiroari/termite-card-spray-1000.webp 1000w" sizes="(min-width: 1120px) 340px, (min-width: 1024px) calc(33vw - 34px), (min-width: 600px) 560px, calc(100vw - 40px)" alt="" width="640" height="360" loading="lazy" decoding="async">
+            <img class="hl-card__scene hl-card__scene--damage" data-hold-src="/images/shiroari/termite-card-damage-640.webp" data-hold-srcset="/images/shiroari/termite-card-damage-640.webp 640w, /images/shiroari/termite-card-damage-1000.webp 1000w" sizes="(min-width: 1120px) 340px, (min-width: 1024px) calc(33vw - 34px), (min-width: 600px) 560px, calc(100vw - 40px)" alt="" width="640" height="360" loading="lazy" decoding="async">
+            <span class="hl-card__label">当社の現場写真</span>
           </div>
           <div class="hl-card__body">
             <p class="hl-card__tag">シロアリ予防・駆除</p>
